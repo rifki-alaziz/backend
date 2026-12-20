@@ -4,8 +4,15 @@ import { db } from '../config/db';
 // ✅ Ambil semua guru
 export const getTeachers = async (req: Request, res: Response) => {
   try {
-    const [rows] = await db.query('SELECT * FROM teachers');
-    res.json(rows);
+    const [rows]: any = await db.query('SELECT * FROM teachers');
+    
+    // Biar konsisten sama frontend, kita pastikan isPurna jadi boolean (true/false)
+    const formattedRows = rows.map((row: any) => ({
+      ...row,
+      isPurna: !!row.isPurna 
+    }));
+
+    res.json(formattedRows);
   } catch (error) {
     console.error('❌ Failed to fetch teachers:', error);
     res.status(500).json({ message: 'Failed to fetch teachers' });
@@ -15,41 +22,43 @@ export const getTeachers = async (req: Request, res: Response) => {
 // ✅ Tambah guru baru
 export const addTeacher = async (req: Request, res: Response) => {
   const {
-  id,
-  name,
-  fatherName,
-  birthDate,
-  address,
-  instagram,
-  whatsapp,
-  quotes,
-  photo,
-  notes,
-} = req.body;
-
-
-  try {
-    const createdAt = new Date();
-
-    await db.query(
-  `INSERT INTO teachers 
-   (id, name, fatherName, birthDate, address, instagram, whatsapp, quotes, photo, notes, createdAt) 
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  [
     id,
     name,
     fatherName,
     birthDate,
     address,
+    category, // <--- Ini yang baru
+    isPurna,  // <--- Ini juga
     instagram,
     whatsapp,
     quotes,
     photo,
     notes,
-    createdAt,
-  ]
-);
+  } = req.body;
 
+  try {
+    const createdAt = new Date();
+
+    await db.query(
+      `INSERT INTO teachers 
+       (id, name, fatherName, birthDate, address, category, isPurna, instagram, whatsapp, quotes, photo, notes, createdAt) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        name,
+        fatherName,
+        birthDate,
+        address,
+        category || null,
+        isPurna ? 1 : 0, // Sikat jadi 1 atau 0 buat MySQL
+        instagram,
+        whatsapp,
+        quotes,
+        photo,
+        notes,
+        createdAt,
+      ]
+    );
 
     res.status(201).json({ message: 'Teacher added' });
   } catch (error) {
@@ -62,38 +71,40 @@ export const addTeacher = async (req: Request, res: Response) => {
 export const updateTeacher = async (req: Request, res: Response) => {
   const { id } = req.params;
   const {
-  name,
-  fatherName,
-  birthDate,
-  address,
-  instagram,
-  whatsapp,
-  quotes,
-  photo,
-  notes,
-} = req.body;
-
-
-  try {
-    await db.query(
-  `UPDATE teachers 
-   SET name = ?, fatherName = ?, birthDate = ?, address = ?, 
-       instagram = ?, whatsapp = ?, quotes = ?, photo = ?, notes = ?
-   WHERE id = ?`,
-  [
     name,
     fatherName,
     birthDate,
     address,
+    category, // <--- Jangan lupa di sini juga
+    isPurna,  // <--- Sip
     instagram,
     whatsapp,
     quotes,
     photo,
     notes,
-    id,
-  ]
-);
+  } = req.body;
 
+  try {
+    await db.query(
+      `UPDATE teachers 
+       SET name = ?, fatherName = ?, birthDate = ?, address = ?, category = ?, isPurna = ?, 
+           instagram = ?, whatsapp = ?, quotes = ?, photo = ?, notes = ?
+       WHERE id = ?`,
+      [
+        name,
+        fatherName,
+        birthDate,
+        address,
+        category || null,
+        isPurna ? 1 : 0, // Pastiin tetep masuk dengan benar
+        instagram,
+        whatsapp,
+        quotes,
+        photo,
+        notes,
+        id,
+      ]
+    );
 
     res.json({ message: 'Teacher updated' });
   } catch (error) {
@@ -121,10 +132,16 @@ export const getTeacherById = async (req: Request, res: Response) => {
 
   try {
     const [rows]: any = await db.query('SELECT * FROM teachers WHERE id = ?', [id]);
+    
     if (rows.length === 0) {
       return res.status(404).json({ message: 'Teacher not found' });
     }
-    res.json(rows[0]);
+    
+    // Convert isPurna ke boolean buat dikirim ke form edit kamu yang manis itu
+    const teacher = rows[0];
+    teacher.isPurna = !!teacher.isPurna;
+
+    res.json(teacher);
   } catch (error) {
     console.error('❌ Failed to fetch teacher:', error);
     res.status(500).json({ message: 'Failed to fetch teacher' });

@@ -2,23 +2,29 @@ import { Router } from 'express';
 import { 
   getGallery, 
   createGalleryItem, 
+  updateGalleryItem,
+  deleteGalleryItem,
   getCategories, 
   createCategory 
 } from '../controllers/galleryController';
-
-// 👇 Ganti 'authenticate' jadi 'requireAuth' (sesuai file middleware kamu)
-import { requireAuth } from '../middleware/auth'; 
+import { requireAuth } from '../middleware/auth';
+import { uploadGallery } from '../middleware/upload';
 
 const router = Router();
 
-// Route Kategori
+// Route Kategori (Tetap)
 router.get('/categories', getCategories);
-// 👇 Panggilnya pakai 'requireAuth'
-router.post('/categories', requireAuth, createCategory); 
+router.post('/categories', requireAuth, createCategory);
 
 // Route Galeri
 router.get('/gallery', getGallery);
-// 👇 Panggilnya pakai 'requireAuth'
-router.post('/gallery', requireAuth, createGalleryItem); 
+router.post(
+  '/gallery', 
+  requireAuth, 
+  uploadGallery.array('images', 20), 
+  createGalleryItem
+);
+router.put('/gallery/:id', requireAuth, updateGalleryItem);
+router.delete('/gallery/:id', requireAuth, deleteGalleryItem);
 
 export default router;

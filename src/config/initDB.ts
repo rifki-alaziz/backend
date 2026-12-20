@@ -24,9 +24,22 @@ export const initializeDatabase = async () => {
 
   await connection.query(`CREATE DATABASE IF NOT EXISTS \`${process.env.DB_NAME}\``);
   await connection.query(`USE \`${process.env.DB_NAME}\``);
-
+// Tambahkan ini di dalam initializeDatabase()
+  await connection.query(`
+    CREATE TABLE IF NOT EXISTS highlights (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(255) NOT NULL,
+      date VARCHAR(100) NOT NULL,
+      image TEXT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
   // ... query CREATE TABLE tetap seperti sebelumnya ...
 
   console.log('✅ Database and tables initialized');
   await connection.end();
 };
+
+export function query(arg0: string, arg1: string[]) {
+    throw new Error("Function not implemented.");
+}

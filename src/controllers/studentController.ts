@@ -27,7 +27,7 @@ export const getStudentById = async (req: Request, res: Response) => {
   }
 };
 
-// ADD STUDENT
+// ADD STUDENT (FIXED)
 export const addStudent = async (req: Request, res: Response) => {
   try {
     const {
@@ -41,15 +41,17 @@ export const addStudent = async (req: Request, res: Response) => {
       whatsapp,
       quotes,
       photo,
-      mapsUrl,       // <--- mapsUrl ada di sini!
-      createdAt
+      mapsUrl
+      // createdAt dihapus dari sini agar tidak bentrok format
     } = req.body;
 
     await db.query(
       `INSERT INTO students 
         (id, name, fatherName, birthDate, address, category, instagram, whatsapp, quotes, photo, mapsUrl, createdAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [id, name, fatherName, birthDate, address, category, instagram, whatsapp, quotes, photo, mapsUrl, createdAt]
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`, 
+      // Menggunakan NOW() agar MySQL yang membuat waktu otomatis dengan format yang benar
+      
+      [id, name, fatherName, birthDate, address, category, instagram, whatsapp, quotes, photo, mapsUrl]
     );
 
     res.status(201).json({ message: 'Student added' });
@@ -72,7 +74,7 @@ export const updateStudent = async (req: Request, res: Response) => {
     whatsapp,
     quotes,
     photo,
-    mapsUrl         // <--- mapsUrl diambil di sini!
+    mapsUrl
   } = req.body;
 
   try {

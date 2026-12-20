@@ -21,10 +21,34 @@ export class GalleryModel {
     return rows;
   }
 
+  static async findById(id: number) {
+    const [rows] = await db.execute<GalleryItem[]>(
+      'SELECT * FROM gallery WHERE id = ?',
+      [id]
+    );
+    return rows[0];
+  }
+
   static async create(imageUrl: string, categoryId: number) {
     const [result] = await db.execute<ResultSetHeader>(
       'INSERT INTO gallery (image_url, category_id) VALUES (?, ?)', 
       [imageUrl, categoryId]
+    );
+    return result;
+  }
+
+  static async updateCategory(id: number, categoryId: number) {
+    const [result] = await db.execute<ResultSetHeader>(
+      'UPDATE gallery SET category_id = ? WHERE id = ?',
+      [categoryId, id]
+    );
+    return result;
+  }
+
+  static async delete(id: number) {
+    const [result] = await db.execute<ResultSetHeader>(
+      'DELETE FROM gallery WHERE id = ?',
+      [id]
     );
     return result;
   }
