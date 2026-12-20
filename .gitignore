@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Environment & secrets (JANGAN di-push!)
+.env
+.env.*
+!.env.example
+
+# Build & output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Logs & runtime
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pids/
+*.pid
+*.seed
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
